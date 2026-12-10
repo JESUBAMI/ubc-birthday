@@ -65,10 +65,28 @@ form.addEventListener("submit", async function (event) {
             website: document.getElementById("website").value
         });
 
+        // Clear the form first, so going Back never shows the old details.
+        form.reset();
         window.location.href = "thank-you.html?name=" + encodeURIComponent(fullName);
     } catch (error) {
-        setMessage(error.message, "error");
+        if (/already registered/i.test(error.message)) {
+            // Already in the registry: nothing more to send, so clear the form.
+            form.reset();
+            setMessage("This birthday is already registered. You do not need to send it again.", "success");
+        } else {
+            setMessage(error.message, "error");
+        }
         button.disabled = false;
         button.textContent = "Send to Secretary";
     }
+});
+
+// Coming back with the Back button: start with a fresh, empty form.
+window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    form.reset();
+    setMessage("", "");
+    const button = form.querySelector("button[type='submit']");
+    button.disabled = false;
+    button.textContent = "Send to Secretary";
 });
