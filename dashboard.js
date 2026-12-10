@@ -71,6 +71,44 @@ function updateBulletin(entries) {
     document.getElementById("bulletinText").textContent = items.length
         ? items.map(item => item.name + " – " + format(item.date)).join("\n")
         : "No approved birthdays for this bulletin yet.";
+    saveBulletinCopy();
+}
+
+// ---- Saved copy: lets the secretary still read the last list when there is no internet ----
+const SAVED_KEY = "ubcSavedBulletin";
+
+function saveBulletinCopy() {
+    try {
+        window.localStorage.setItem(SAVED_KEY, JSON.stringify({
+            range: document.getElementById("bulletinRange").textContent,
+            text: document.getElementById("bulletinText").textContent,
+            savedAt: Date.now()
+        }));
+    } catch (error) { /* storage unavailable: no saved copy */ }
+}
+
+function showSavedCopy(reason) {
+    let saved = null;
+    try { saved = JSON.parse(window.localStorage.getItem(SAVED_KEY) || "null"); } catch (error) { saved = null; }
+    if (!saved || !saved.text) return false;
+
+    const when = new Date(saved.savedAt).toLocaleString("en-GB", {
+        day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true
+    });
+    document.getElementById("bulletinRange").textContent = saved.range;
+    document.getElementById("bulletinText").textContent = saved.text;
+    ["totalRecords", "approvedCount", "pendingCount", "thisWeekCount"].forEach(function (id) {
+        document.getElementById(id).textContent = "—";
+    });
+    document.getElementById("approveAll").disabled = true;
+    document.getElementById("spotlightName").textContent = "Offline";
+    document.getElementById("spotlightDate").textContent = "Connect to the internet and press Refresh";
+    document.getElementById("spotlightUnit").textContent = "—";
+
+    const message = document.getElementById("dashboardMessage");
+    message.textContent = reason + " Showing the list saved on " + when + ". Press Refresh when the internet is back.";
+    message.className = "dashboard-message";
+    return true;
 }
 
 function updateStats(entries) {
@@ -168,6 +206,9 @@ function renderTable(entries) {
 
 async function loadDashboard() {
     const message = document.getElementById("dashboardMessage");
+
+    if (!navigator.onLine && showSavedCopy("You are offline.")) return;
+
     message.textContent = "Loading records from Google Sheets...";
     message.className = "dashboard-message";
 
@@ -179,6 +220,9 @@ async function loadDashboard() {
         renderTable(entries);
         message.textContent = "";
     } catch (error) {
+        const unreachable = !navigator.onLine || /did not respond/i.test(error.message);
+        if (unreachable && showSavedCopy("Could not reach the server.")) return;
+
         document.getElementById("totalRecords").textContent = "—";
         document.getElementById("approvedCount").textContent = "—";
         document.getElementById("pendingCount").textContent = "—";
@@ -264,3 +308,29 @@ document.getElementById("lockDashboard").addEventListener("click", function () {
     window.ChurchBirthdayApi.lock();
     window.location.reload();
 });
+
+document.getElementById("downloadBulletin").addEventListener("click", function () {
+    const text = document.getElementById("bulletinRange").textContent + "\n\n" +
+        document.getElementById("bulletinText").textContent + "\n";
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    link.download = "UBC-birthday-list.txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+});
+
+document.getElementById("printBulletin").addEventListener("click", function () {
+    window.print();
+});
+
+// When the internet comes back, load the newest list by itself.
+window.addEventListener("online", loadDashboard);
+
+// Lets the dashboard open even with no internet, after it has been opened online once.
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () { /* works normally without it */ });
+    });
+}

@@ -1,12 +1,15 @@
 (function () {
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
         "August", "September", "October", "November", "December"];
-    const UNITS = ["Adult Choir", "Anti-Abortion Crusaders", "Choreography Unit", "Counseling Unit",
-        "Drama Ministry", "Evangelism Unit", "Hospital Evangelism", "Instrumentalists",
-        "Internet Evangelism", "Interpreters Unit", "Juvenile Choir", "Life Choice",
-        "Ministry Comedians", "Outreach Ministry", "Prayer Department", "Puppeteers",
-        "Royal Priesthood Mass Choir", "Sunday School (Bible Teachers)", "Ushering Department",
-        "Visitation Unit", "Welfare Unit"];
+    const UNITS = [
+        "Adult Choir", "Anti-Abortion Crusaders", "Choreography Unit", "Cleaning Unit",
+        "Counseling Unit", "Drama Ministry", "Evangelism Unit", "Hospital Evangelism",
+        "Instrumentalists", "Internet Evangelism", "Interpreters Unit", "Juvenile Choir",
+        "Life Choice", "Lydia Unit", "Media Unit", "Ministry Comedians", "MMU Unit",
+        "Outreach Ministry", "Prayer Department", "Publicity Unit", "Puppeteers",
+        "Royal Ambassadors", "Royal Priesthood Mass Choir", "Sunday School (Bible Teachers)",
+        "Ushering Department", "Visitation Unit", "Welfare Unit", "WMU Unit"
+    ];
     const MONTH_RE = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 
     function monthIndex(text) {
