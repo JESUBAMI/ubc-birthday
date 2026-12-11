@@ -306,6 +306,7 @@ async function loadDashboard() {
         allEntries = entries;
         applyFilters();
         updateToday(entries);
+        if (window.renderCalendar) window.renderCalendar(entries);
         message.textContent = "";
     } catch (error) {
         const unreachable = !navigator.onLine || /did not respond/i.test(error.message);

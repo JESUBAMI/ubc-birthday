@@ -1,8 +1,8 @@
 // Keeps the dashboard pages on the device so they still open without internet.
 // It always tries the internet first, so the secretary never sees an old version when online.
-const CACHE = "ubc-dashboard-v1";
+const CACHE = "ubc-dashboard-v2";
 const FILES = [
-    "secretary-dashboard.html", "dashboard.js", "api-client.js", "import.js",
+    "secretary-dashboard.html", "dashboard.js", "calendar.js", "api-client.js", "import.js",
     "backend-config.js", "style.css", "image/logo.png", "image/favicon.png"
 ];
 
