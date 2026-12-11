@@ -204,6 +204,92 @@ function renderTable(entries) {
     });
 }
 
+let allEntries = [];
+const MAX_ROWS = 200;
+
+// ---- Search and filter (shows at most MAX_ROWS rows so a big list stays fast) ----
+function applyFilters() {
+    const text = document.getElementById("searchBox").value.trim().toLowerCase();
+    const month = document.getElementById("monthFilter").value;
+    const matches = allEntries.filter(function (entry) {
+        if (month && entry.month !== month) return false;
+        if (!text) return true;
+        return [entry.fullName, entry.unit, entry.phone].join(" ").toLowerCase().indexOf(text) !== -1;
+    }).sort(compareEntries);
+
+    renderTable(matches.slice(0, MAX_ROWS));
+
+    const emptyState = document.getElementById("emptyState");
+    if (!matches.length && allEntries.length) emptyState.textContent = "No names match your search.";
+    else emptyState.textContent = "No names yet. When members register, they will appear here.";
+    emptyState.style.display = matches.length ? "none" : "block";
+
+    document.getElementById("resultNote").textContent = matches.length > MAX_ROWS
+        ? "Showing the first " + MAX_ROWS + " of " + matches.length + " names. Type a name or pick a month to narrow the list."
+        : "";
+}
+
+// ---- Today's celebrants with a ready WhatsApp wish ----
+function whatsappNumber(phone) {
+    let digits = String(phone || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits[0] === "0") digits = "234" + digits.slice(1);
+    return digits.length >= 10 ? digits : "";
+}
+
+function firstNameOf(fullName) {
+    const parts = String(fullName).trim().split(/\s+/);
+    let pick = parts[0];
+    if (parts.length > 1 && pick === pick.toUpperCase()) pick = parts[1];
+    return pick.charAt(0).toUpperCase() + pick.slice(1).toLowerCase();
+}
+
+function updateToday(entries) {
+    const now = new Date();
+    const month = Object.keys(monthMap)[now.getMonth()];
+    const celebrants = entries.filter(function (entry) {
+        return entry.status === "approved" && entry.month === month && Number(entry.day) === now.getDate();
+    });
+    const panel = document.getElementById("todayPanel");
+    const list = document.getElementById("todayList");
+    list.replaceChildren();
+    panel.hidden = celebrants.length === 0;
+
+    celebrants.forEach(function (entry) {
+        const row = document.createElement("div");
+        row.className = "today-row";
+        const name = document.createElement("span");
+        name.className = "today-name";
+        name.textContent = entry.fullName + (entry.unit ? " · " + entry.unit : "");
+        row.appendChild(name);
+
+        const number = whatsappNumber(entry.phone);
+        if (number) {
+            const wish = "Happy birthday, " + firstNameOf(entry.fullName) + "! 🎂 Everyone at University Baptist Church, " +
+                "Ogbomoso is celebrating you today. May God bless you with good health, joy and many more years of grace.";
+            const link = document.createElement("a");
+            link.className = "wish-btn";
+            link.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(wish);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Send wish on WhatsApp";
+            row.appendChild(link);
+        } else {
+            const none = document.createElement("span");
+            none.className = "muted";
+            none.textContent = "No phone number";
+            row.appendChild(none);
+        }
+        list.appendChild(row);
+    });
+}
+
+document.getElementById("monthFilter").addEventListener("change", applyFilters);
+let searchTimer;
+document.getElementById("searchBox").addEventListener("input", function () {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(applyFilters, 150);
+});
+
 async function loadDashboard() {
     const message = document.getElementById("dashboardMessage");
 
@@ -217,7 +303,9 @@ async function loadDashboard() {
         updateStats(entries);
         updateSpotlight(entries);
         updateBulletin(entries);
-        renderTable(entries);
+        allEntries = entries;
+        applyFilters();
+        updateToday(entries);
         message.textContent = "";
     } catch (error) {
         const unreachable = !navigator.onLine || /did not respond/i.test(error.message);
