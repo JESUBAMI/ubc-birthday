@@ -17,7 +17,18 @@
     const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     let current = 0;
 
+    // Wakes the server up while the member is still filling in the form, so Send is quicker.
+    let lastPing = 0;
+    function warmUp() {
+        if (Date.now() - lastPing < 30000) return;
+        lastPing = Date.now();
+        try {
+            window.ChurchBirthdayApi.post({ action: "ping" }).catch(function () { /* silent */ });
+        } catch (error) { /* not connected: nothing to warm up */ }
+    }
+
     function show(index, keepMessage) {
+        if (index >= 1) warmUp();
         current = index;
         steps.forEach(function (step, i) { step.hidden = i !== index; });
         bar.style.width = ((index + 1) / steps.length * 100) + "%";

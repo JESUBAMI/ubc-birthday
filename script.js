@@ -52,7 +52,7 @@ form.addEventListener("submit", async function (event) {
     const button = form.querySelector("button[type='submit']");
     button.disabled = true;
     button.textContent = "Sending...";
-    setMessage("", "");
+    setMessage("Sending to the secretary. This can take a few seconds, please keep this page open.", "success");
 
     try {
         await window.ChurchBirthdayApi.post({
@@ -65,8 +65,8 @@ form.addEventListener("submit", async function (event) {
             website: document.getElementById("website").value
         });
 
-        // Clear the form first, so going Back never shows the old details.
-        form.reset();
+        // Keep the form as it is while the thank-you page loads (no flash back to step 1).
+        setMessage("Sent! Taking you to your thank-you page...", "success");
         window.location.href = "thank-you.html?name=" + encodeURIComponent(fullName) +
             "&m=" + encodeURIComponent(month) + "&d=" + day;
     } catch (error) {
@@ -81,6 +81,9 @@ form.addEventListener("submit", async function (event) {
         button.textContent = "Send to Secretary";
     }
 });
+
+// When this page is left, empty the form, so going Back never shows the old details.
+window.addEventListener("pagehide", function () { form.reset(); });
 
 // Coming back with the Back button: start with a fresh, empty form.
 window.addEventListener("pageshow", function (event) {
