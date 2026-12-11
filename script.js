@@ -67,7 +67,8 @@ form.addEventListener("submit", async function (event) {
 
         // Clear the form first, so going Back never shows the old details.
         form.reset();
-        window.location.href = "thank-you.html?name=" + encodeURIComponent(fullName);
+        window.location.href = "thank-you.html?name=" + encodeURIComponent(fullName) +
+            "&m=" + encodeURIComponent(month) + "&d=" + day;
     } catch (error) {
         if (/already registered/i.test(error.message)) {
             // Already in the registry: nothing more to send, so clear the form.

@@ -137,7 +137,8 @@ select:focus {
     box-shadow: 0 0 0 4px rgba(212, 175, 103, 0.35);
 }
 
-button[type="submit"] {
+button[type="submit"],
+.next-btn {
     width: 100%;
     margin-top: 28px;
     padding: 15px 18px;
@@ -151,15 +152,18 @@ button[type="submit"] {
     transition: box-shadow 0.2s ease, transform 0.15s ease;
 }
 
-button[type="submit"]:hover {
+button[type="submit"]:hover,
+.next-btn:hover {
     box-shadow: 0 12px 26px rgba(17, 45, 78, 0.3);
 }
 
-button[type="submit"]:active {
+button[type="submit"]:active,
+.next-btn:active {
     transform: translateY(1px);
 }
 
-button[type="submit"]:disabled {
+button[type="submit"]:disabled,
+.next-btn:disabled {
     cursor: wait;
     opacity: 0.8;
 }
@@ -420,4 +424,152 @@ body.intro .page-shell {
     background: transparent;
     color: var(--navy);
     border: 1.5px solid rgba(17, 45, 78, 0.25);
+}
+
+/* ---- Step-by-step form ---- */
+[hidden] {
+    display: none !important;
+}
+
+.progress {
+    height: 6px;
+    margin: 4px 0 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: rgba(17, 45, 78, 0.12);
+}
+
+.progress-bar {
+    width: 33%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #b8893a);
+    transition: width 0.35s ease;
+}
+
+.step-label {
+    margin: 0 0 14px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.step {
+    animation: stepIn 0.35s ease both;
+}
+
+@keyframes stepIn {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.chips {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.month-grid {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.day-grid {
+    grid-template-columns: repeat(7, 1fr);
+    margin-top: 8px;
+}
+
+.pick-label {
+    margin: 18px 0 0;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.chip {
+    padding: 12px 0;
+    border: 1.5px solid rgba(17, 45, 78, 0.18);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.day-grid .chip {
+    padding: 10px 0;
+    font-size: 0.95rem;
+}
+
+.chip:hover {
+    border-color: var(--gold);
+}
+
+.chip.selected {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    transform: scale(1.06);
+}
+
+.step-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.step-nav button {
+    flex: 1;
+    margin-top: 0;
+}
+
+.step-nav .ghost-btn {
+    flex: 0 0 auto;
+    padding: 14px 20px;
+    border: 1.5px solid rgba(17, 45, 78, 0.25);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---- Thank-you celebration ---- */
+#confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.countdown {
+    margin: 14px 0 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.cal-btn {
+    padding: 13px 24px;
+    border: 1.5px solid rgba(17, 45, 78, 0.25);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .step {
+        animation: none;
+    }
 }
