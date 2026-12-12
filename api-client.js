@@ -52,8 +52,8 @@
             let postForm;
             const timeout = window.setTimeout(function () {
                 finish();
-                reject(new Error("The server did not respond. Check the web app URL and try again."));
-            }, 20000);
+                reject(new Error("The server did not respond in time. Check your internet and try again."));
+            }, 45000);
 
             function finish() {
                 window.clearTimeout(timeout);
